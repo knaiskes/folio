@@ -97,3 +97,24 @@ int deleteBook(sqlite3 *db, int id) {
   sqlite3_finalize(stmt);
   return rc == SQLITE_DONE ? SQLITE_OK : rc;
 }
+
+void listBooks(sqlite3 *db) {
+  const char *sql = "SELECT id, title, folio FROM Books ORDER BY id;";
+
+  sqlite3_stmt *stmt;
+  int rc = sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
+  logSqlError("prepare books list", rc, db);
+  if(rc != SQLITE_OK) return;
+
+  printf("\n--- Books ---\n");
+
+  while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+    printf("%d: %s %s\n",
+	   sqlite3_column_int(stmt, 0),
+	   sqlite3_column_text(stmt, 1),
+	   sqlite3_column_text(stmt, 2)
+	  );
+  }
+
+  sqlite3_finalize(stmt);
+}
